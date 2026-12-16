@@ -10,8 +10,7 @@ import org.apache.pdfbox.pdmodel.PDDocumentInformation;
 
 public class MetadataService {
 
-  private final Logger logger = Logger.getLogger(
-      MetadataService.class.getName());
+  private final Logger logger = Logger.getLogger(MetadataService.class.getName());
 
   public MetadataService() {
   }

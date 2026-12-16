@@ -1,8 +1,9 @@
 package com.kore.core.domain;
 
+import java.io.File;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.time.Instant;
 import java.util.HashSet;
 import java.util.Map;
@@ -10,11 +11,9 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import java.util.stream.Stream;
 
 public class CatalogService {
 
-  private static final String ROOT_PATH = "kore-core/src/main/resources/tmp";
   private static final boolean IN_MEMORY = true;
 
   private final Logger logger = Logger.getLogger(this.getClass().getName());
@@ -48,8 +47,14 @@ public class CatalogService {
     }
   }
 
-  public static CatalogService initialize() {
-    Path directoryPath = Path.of(ROOT_PATH).toAbsolutePath().normalize();
+  public static CatalogService initialize() throws URISyntaxException {
+    URI uri = CatalogService.class.getClassLoader().getResource("tmp").toURI();
+
+    File root = new File(uri);
+
+    if (!root.isDirectory()) {
+      throw new RuntimeException("Root uri is not a directory");
+    }
 
     Set<ResourceEntry> resources = new HashSet<>();
 
@@ -60,12 +65,14 @@ public class CatalogService {
      * }
      */
 
-    try (Stream<Path> files = Files.list(directoryPath)) {
-      files.forEach(path -> {
-        ResourceEntry resource = ResourceEntry.fromFile(path.toFile());
+    try {
+      File[] files = root.listFiles();
+      for (int i = 0; i < files.length; i++) {
+        ResourceEntry resource = ResourceEntry.fromFile(files[i]);
         resources.add(resource);
-      });
-    } catch (IOException e) {
+
+      }
+    } catch (Exception e) {
       throw new RuntimeException(e);
     }
 
